@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Report in three lists.** Every repo's `AGENTS.md` now tells assistants to report back in exactly three
+  short bullet lists: **Results** (what is true now, not what was done: it works, it broke, a new problem came
+  up), **Next (assistant)** (the work it will do next) and **Needed from you** (decisions or input the person
+  must give, or "Nothing"). The person's request, 2026-10-26. Existing repos get it with `scaffold update --apply`.
+
 ## v0.15.0 (2026-11-27)
 
 - Generated CI checks out `v0.15.0`; the `agents` submodule moves to scientific-research-agents v0.12.0.
