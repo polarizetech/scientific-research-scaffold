@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## v0.16.0 (2026-11-30)
+
+- Generated CI checks out `v0.16.0`; the `agents` submodule moves to scientific-research-agents v0.13.0.
+
+- **The research folder is made when research first comes up, and nothing is saved twice.** The person's
+  words (2026-11-30): "As soon as there's research ... that's when the folder gets created. So I don't have to
+  ask for the folder to be created." The tool and study rules and the `AGENTS.md` section now say a repo's
+  corpus project folder is opened the first time research comes up, without asking, and that what the corpus
+  already holds is linked, never copied.
 
 - **Report in three lists.** Every repo's `AGENTS.md` now tells assistants to report back in exactly three
   short bullet lists: **Results** (what is true now, not what was done: it works, it broke, a new problem came
