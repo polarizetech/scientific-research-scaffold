@@ -48,7 +48,9 @@
 - **Findings go to the corpus**, `{{corpus_repo}}`, and are referenced here by claim ID in `RESEARCH.md`.
   Never add the corpus as a submodule; never raise a claim's tier from here.
 - **Research is saved, never a blocker.** Research that comes up here is saved as it comes, without asking: to
-  this study's project in `{{corpus_repo}}`, or to this study's atlas when it has one, each observation as a
+  this study's project in `{{corpus_repo}}` (its folder opened the first time research comes up), or to this
+  study's atlas when it has one, linking what the corpus already holds instead of saving it again, each new
+  observation as a
   ledger statement saying how it was marked, and linked from the work it came from. It never flags, refuses or
   holds up the work. Scope files that cite papers are scope, not research, and belong here.
 - **Depend on tags.** Libraries and external sims are pinned in `pyproject.toml`. Workbench tools go through

@@ -16,6 +16,16 @@ To upgrade a repo:
 Every release adds a section here, newest first. A step a session can't do without the person's decision
 says so.
 
+## v0.16.0
+
+**`scaffold update` does:** moves the CI ref to `v0.16.0`; refreshes the scaffold section of `AGENTS.md` from
+scientific-research-agents v0.13.0 (the research folder is opened when research first comes up, and what the
+corpus already holds is linked, not saved again) and adds the rule to report in three lists; refreshes the
+managed tool and study rules with the same research rule.
+
+**A session does:** replace each installed brief in `.claude/agents/` with the one a new repo of the same
+profile gets. Nothing needs the person's decision.
+
 ## v0.15.0
 
 **`scaffold update` does:** moves the CI ref to `v0.15.0`, refreshes the scaffold section of `AGENTS.md` from
