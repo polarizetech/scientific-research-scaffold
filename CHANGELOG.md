@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## v0.17.0 (2026-11-30)
+
+- Generated CI checks out `v0.17.0`; the `agents` submodule moves to scientific-research-agents v0.14.0.
+
+- **Exploratory work is MVP work.** The person's words (2026-11-30): "whittle down the scope to something that
+  can be built within an hour to test and iterate on. But it's scrappy about it." The study and tool rules now
+  say a first pass is whittled down to about an hour, cobbled from open-source and peer-reviewed pieces that
+  already work, with every try versioned, and that preregistration starts only when the work leaves
+  exploratory.
 
 - **App version names and URLs.** A version is named `<slug> <vN>` (no separate product name) and, when
   hosted under a shared address such as a private tailnet route, is served at `/<slug>/<vN>/`; a retired

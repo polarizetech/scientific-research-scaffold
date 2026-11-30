@@ -29,7 +29,9 @@
   the person, back and forth: is the goal one tool's worth, or should it be broken up? Propose a split when
   it is too big, in plain words, and let the person decide. Record the decision as `scope = "one"` or
   `scope = "split: a, b"` with `scope_decided` (YYYY-MM-DD) under `[exploration]` in `SCOPE.toml`; `scaffold check` warns until it is there.
-  After a split, each piece starts the same way. A claim comes later, when the person wants one.
+  After a split, each piece starts the same way. Then whittle the first pass down to what can be built in
+  about an hour, from open-source and peer-reviewed pieces that already work, versioning every try (the
+  coordination protocol, "Exploratory work is MVP work"). A claim comes later, when the person wants one.
 - **Scope before science, once there is a claim.** The claim, then the features, then an evidence basis and the person's recorded
   decision for every scientific feature, in `SCOPE.toml` (`.agents/protocols/SCOPE_PROTOCOL.md`). Infrastructure
   is yours to decide; nothing scientific is built before it is scoped. An override's experiment is
