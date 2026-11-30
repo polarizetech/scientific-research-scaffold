@@ -16,6 +16,17 @@ To upgrade a repo:
 Every release adds a section here, newest first. A step a session can't do without the person's decision
 says so.
 
+## v0.17.0
+
+**`scaffold update` does:** moves the CI ref to `v0.17.0`; refreshes the scaffold section of `AGENTS.md` from
+scientific-research-agents v0.14.0 (exploratory work is MVP work) and the managed study and tool rules (a first
+pass sized to about an hour, no preregistration while exploratory, app versions named and served as
+`<slug>/<vN>`).
+
+**A session does:** replace each installed brief in `.claude/agents/` with the one a new repo of the same
+profile gets. An app already hosted under another path moves to `/<slug>/<vN>/` the next time it is worked on.
+Nothing needs the person's decision.
+
 ## v0.16.0
 
 **`scaffold update` does:** moves the CI ref to `v0.16.0`; refreshes the scaffold section of `AGENTS.md` from

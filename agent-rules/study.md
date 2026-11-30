@@ -7,7 +7,9 @@
   the person, back and forth: is the goal one study's worth, or should it be broken up? Propose a split when
   it is too big, in plain words, and let the person decide. Record the decision as `scope = "one"` or
   `scope = "split: a, b"` with `scope_decided` (YYYY-MM-DD) in `HYPOTHESIS.toml`; `scaffold check` warns until it is there.
-  After a split, each piece starts the same way. A claim comes later, when the person wants one.
+  After a split, each piece starts the same way. Then whittle the first pass down to what can be built in
+  about an hour, from open-source and peer-reviewed pieces that already work, versioning every try (the
+  coordination protocol, "Exploratory work is MVP work"). A claim comes later, when the person wants one.
 - **When the person gives a hypothesis, it is the source.** Preserve it verbatim in `HYPOTHESIS.toml` and set
   `mode = "hypothesis"`; an exploratory study stays at SKETCH until then. Use the relevant
   specialist briefs, with the `researcher` responsible for literature and evidence, to propose a decomposition
@@ -46,8 +48,9 @@
   before its first preregistered experiment.
 - **Preregistrations live in the unit they test** (`<unit>/preregistrations/<EID>/`) and are listed in
   `EXPERIMENTS.md`. Nothing an app shows is a finding.
-- **Predict first.** No run that could be quoted happens before its `PREREG.md` is tagged
-  (`.agents/protocols/PREREG_PROTOCOL.md`).
+- **Predict first, once out of exploratory.** No run that could be quoted happens before its `PREREG.md` is
+  tagged (`.agents/protocols/PREREG_PROTOCOL.md`). Exploratory work has no preregistration: it starts when
+  the work leaves exploratory, and until then nothing it shows is a finding.
 - **Findings go to the corpus**, `{{corpus_repo}}`, and are referenced here by claim ID in `RESEARCH.md`.
   Never add the corpus as a submodule; never raise a claim's tier from here.
 - **Research is saved, never a blocker.** Research that comes up here is saved as it comes, without asking: to
