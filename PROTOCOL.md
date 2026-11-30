@@ -301,6 +301,14 @@ to research, a `scaffold new` command, and `check` rules. It is added to this se
 - An app that shows a number shows **how sure** the number is, in a label the design system never lets be
   hidden.
 - `scaffold new app <slug>` adds that app's next version (v1 for a new slug) and its manifest entry.
+- **One name and one URL per version.** A version is named by its app and version, never by a separate
+  product name: `trajectory-hologram v2`, not a new title. Wherever versions are hosted under a shared address
+  (a private tailnet route, a lab server), each is mounted at `/<slug>/<vN>/`, e.g. `/trajectory-hologram/v2/`.
+  A new version gets the next URL; a superseded version keeps its own until it is retired, and a retired
+  version's route is removed. So that the same files work at that sub-path, an app uses only relative URLs:
+  shared code is reached through a path inside the version's own folder (a link or an allow-listed route), never
+  through `../`, and `index.html` redirects a request without the trailing slash to the slash form. This is advice, not
+  something `check` enforces.
 
 ### The design system
 

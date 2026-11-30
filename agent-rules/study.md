@@ -37,6 +37,9 @@
   a model in `sims/`; an analysis of an existing dataset in `datasets/`; a piece of mathematics in
   `calculators/`; reusable code in a tool repo. Create each with `scaffold new app|sim|dataset|calculator`,
   and follow its section of the study protocol, including what it needs before it starts.
+- **App versions are named and served as `<slug>/<vN>`.** No separate product names for a version; when an app
+  version is hosted (for example on a private tailnet route), its URL path is `/<slug>/<vN>/`, and a retired
+  version's route is removed (study protocol, § 6 Apps).
 - **A unit starts with its claim, in one question** (the claim and what would count against it, recorded in
   its `SCOPE.toml`; `.agents/protocols/SCOPE_PROTOCOL.md`). If the person says a unit is exploratory, don't
   ask: create it with `--exploratory`, or set that stage in its `SCOPE.toml`, and build. It gets its claim
