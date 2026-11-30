@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **App version names and URLs.** A version is named `<slug> <vN>` (no separate product name) and, when
+  hosted under a shared address such as a private tailnet route, is served at `/<slug>/<vN>/`; a retired
+  version's route is removed. Apps use relative URLs only, and the app template redirects to the
+  trailing-slash form so the same files work at that sub-path (PROTOCOL.md § 6; study agent rules).
+
 ## v0.16.0 (2026-11-30)
 
 - Generated CI checks out `v0.16.0`; the `agents` submodule moves to scientific-research-agents v0.13.0.
