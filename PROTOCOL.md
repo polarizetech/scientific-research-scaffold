@@ -401,7 +401,7 @@ kind = "tool"
 name = "hydrophone-logger"
 job = "Records calibrated hydrophone audio to disk, with the gain it used"
 stage = "BENCH"
-visibility = "public"
+visibility = "private"
 visibility_decided = "2026-02-01"
 profile = "polarizetech"
 version = "1.2.0"                # the one version; everything else says the same
@@ -446,6 +446,10 @@ uses = ["the WAV + sidecar layout", "GAIN_DB_DEFAULT"]
   formats that repo relies on. A change to any of them is a change for that consumer even when every
   test in the tool passes, so the release names it under `### Outputs changed` in `CHANGELOG.md`. (That
   heading is advice; `scaffold check` does not read changelog sections.)
+- **A public tool tracks no consumers.** Its `TOOL.toml` has no `[[consumers]]` and nothing personal about who
+  uses it (no names, private repos or paths); users pin a tag and read `### Outputs changed`. `scaffold check`
+  fails a public tool that lists consumers. A person who tracks which public tools their repos pin keeps that
+  list in their own private records.
 - **A tool is scoped before anything scientific is built in it.** The prereg kit's `prereg` module settles
   the tool's claim with the person first, then its features, then an evidence basis and the person's recorded
   decision for each scientific feature, in `SCOPE.toml` at the root. A tool starts exploratory by default, from

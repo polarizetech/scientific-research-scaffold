@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.18.0 (2026-12-03)
+
+- Generated CI checks out `v0.18.0`.
+
+- **A public tool tracks no consumers.** The person's words (2026-12-03): "the Olimex Shield shouldn't have a tool consumers piece because it's a public repo that other people are allowed to use… that should go for other public tools as well… We can't track the consumers and or anything like personal." A tool with `visibility = "public"` gets no `[[consumers]]` example in `TOOL.toml`, its tool rule says it tracks no consumers or anything personal and that a person keeps that list in their own private overlay, and `scaffold check` fails a public tool that lists consumers. Private tools are unchanged (PROTOCOL.md § 8).
+
 ## v0.17.0 (2026-11-30)
 
 - Generated CI checks out `v0.17.0`; the `agents` submodule moves to scientific-research-agents v0.14.0.

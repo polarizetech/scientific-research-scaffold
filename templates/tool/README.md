@@ -13,6 +13,6 @@ implementations pinned by tag.
 
 | | |
 |---|---|
-| `TOOL.toml` | the manifest: job, stage, version, and the consumers that depend on it |
+| `TOOL.toml` | the manifest: job, stage, version{{consumers_readme}} |
 | `CHANGELOG.md` | every release, and under `### Outputs changed`, anything a consumer relies on |
 {{design_readme}}

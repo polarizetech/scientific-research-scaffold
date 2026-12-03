@@ -16,6 +16,17 @@ To upgrade a repo:
 Every release adds a section here, newest first. A step a session can't do without the person's decision
 says so.
 
+## v0.18.0
+
+**`scaffold update` does:** moves the CI ref to `v0.18.0`, and for a public tool refreshes the managed tool rule
+(the Consumers bullet becomes "No consumers tracked").
+
+**A session does:** in a public tool, delete every `[[consumers]]` table (and its comment) from `TOOL.toml`, and any
+text that lists or promises a consumers list (a `## Consumers` section naming repos, README or docs lines);
+say instead that the tool is public, doesn't track who uses it, and that users pin a `vX.Y.Z` tag. What the
+person wants to keep moves to their own private records, not the repo. A private tool changes nothing. Nothing
+needs the person's decision.
+
 ## v0.17.0
 
 **`scaffold update` does:** moves the CI ref to `v0.17.0`; refreshes the scaffold section of `AGENTS.md` from
