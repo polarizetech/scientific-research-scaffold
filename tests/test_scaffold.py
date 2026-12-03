@@ -433,9 +433,9 @@ class Scaffold(unittest.TestCase):
         self.assertEqual(run("new", "sim", "inner", "-q", "Sim", "--inside", str(repo))[0], 0)
         self.assertEqual(scaffold.load_toml(repo / "sims" / "inner" / "SIM.toml")["profile"], "example")
 
-    def tool(self, name="recorder"):
+    def tool(self, name="recorder", visibility="public"):
         code, out = run("new", "tool", name, "-j", "Records a signal", "--claim", "--dir", str(self.tmp),
-                        "--profile", "example", "--visibility", "public", "--no-git")
+                        "--profile", "example", "--visibility", visibility, "--no-git")
         self.assertEqual(code, 0, out)
         repo = self.tmp / name
         subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
@@ -723,8 +723,26 @@ class Scaffold(unittest.TestCase):
         code, out = run("check", str(repo))
         self.assertEqual(code, 0, out)
 
+    def test_public_tool_tracks_no_consumers(self):
+        repo = self.tool(visibility="public")
+        self.assertIsNone(re.search(r"^\[\[consumers\]\]", (repo / "TOOL.toml").read_text(), re.M))
+        self.assertIn("No consumers tracked", (repo / "AGENTS.md").read_text())
+
+    def test_private_tool_keeps_its_consumers_list(self):
+        repo = self.tool(visibility="private")
+        self.assertIn("# [[consumers]]", (repo / "TOOL.toml").read_text())
+        self.assertIn("**Consumers.**", (repo / "AGENTS.md").read_text())
+
+    def test_public_tool_that_lists_consumers_fails_check(self):
+        repo = self.tool(visibility="public")
+        with (repo / "TOOL.toml").open("a") as f:
+            f.write('\n[[consumers]]\nname = "colony"\nrepo = "o/colony"\nuses = ["GET /status"]\n')
+        code, out = run("check", str(repo))
+        self.assertEqual(code, 1)
+        self.assertIn("a public tool tracks no consumers", out)
+
     def test_tool_consumers_say_what_they_use(self):
-        repo = self.tool()
+        repo = self.tool(visibility="private")
         with (repo / "TOOL.toml").open("a") as f:
             f.write('\n[[consumers]]\nname = "colony"\nrepo = "o/colony"\nuses = ["GET /status"]\n'
                     '\n[[consumers]]\nname = "vague"\nrepo = "o/vague"\n')

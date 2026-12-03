@@ -43,7 +43,7 @@ For a repo that does a job for other repos rather than asking a question, the ma
 (PROTOCOL.md § 8). Adopting it usually means **moving research out**: measurements, validation write-ups,
 `EXPERIMENTS.md` and `experiments/` go to the study that made them, which records them against the tool
 release it used. Then make the version agree across `TOOL.toml`, `pyproject.toml`, `CITATION.cff` and
-`CHANGELOG.md`, and list each repo that depends on the tool under `[[consumers]]` with what it `uses`.
+`CHANGELOG.md`, and list each repo that depends on the tool under `[[consumers]]` with what it `uses` (a private tool only: a public tool lists no consumers and nothing personal).
 
 ### Work-type folders
 

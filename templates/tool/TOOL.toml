@@ -11,12 +11,4 @@ version = "0.1.0"
 {{design_manifest}}# A tool holds no research: no question, no [corpus], no root preregistrations. Its comparison units
 # (sims/ and datasets/ comparing it with other tools, bench sims among them: tests against reference
 # implementations in other repos, pinned by tag) are listed below as [[comparisons]].
-
-# One entry per repo that depends on this tool, with what it relies on. A change to anything in
-# `uses` breaks a consumer this repo cannot test: name it under `### Outputs changed` in
-# CHANGELOG.md. Consumers pin a vX.Y.Z tag, never a branch.
-#
-# [[consumers]]
-# name = "reef-acoustics"
-# repo = "{{org}}/reef-acoustics"
-# uses = ["the CSV columns t,value", "GET /status"]
+{{consumers_manifest}}

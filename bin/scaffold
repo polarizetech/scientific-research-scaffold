@@ -54,7 +54,7 @@ KINDS = ("study", "sim", "tool", "workbench")
 #: Kinds that hold units (apps, sims, tools, datasets, calculators), and so can be given to --inside.
 CONTAINERS = ("study", "workbench")
 #: The release that generated CI checks out, and that `.scaffold.lock` records.
-SCAFFOLD_REF = "v0.17.0"
+SCAFFOLD_REF = "v0.18.0"
 LOCK = ".scaffold.lock"
 #: scientific-research-agents, a submodule pinned to a tag: the agent briefs, discipline briefs and the
 #: AGENTS.md section. `git submodule update --init` fetches it.
@@ -366,8 +366,40 @@ def repo_basename(repo):
     return repo.rsplit("/", 1)[-1] if repo else ""
 
 
+# A tool's TOOL.toml, rule and README text depends on whether it is public: a public tool keeps no list of
+# who uses it and nothing personal. Private (and undecided) tools render exactly as they always have.
+CONSUMERS_MANIFEST_PRIVATE = (
+    "\n# One entry per repo that depends on this tool, with what it relies on. A change to anything in\n"
+    "# `uses` breaks a consumer this repo cannot test: name it under `### Outputs changed` in\n"
+    "# CHANGELOG.md. Consumers pin a vX.Y.Z tag, never a branch.\n"
+    "#\n"
+    "# [[consumers]]\n"
+    "# name = \"reef-acoustics\"\n"
+    "# repo = \"{{org}}/reef-acoustics\"\n"
+    "# uses = [\"the CSV columns t,value\", \"GET /status\"]\n"
+)
+CONSUMERS_MANIFEST_PUBLIC = (
+    "\n# A public tool keeps no list of who uses it and nothing personal (no [[consumers]], no names, private\n"
+    "# repos or paths). Users pin a vX.Y.Z tag, never a branch, and read `### Outputs changed` in CHANGELOG.md.\n"
+)
+CONSUMERS_RULE_PRIVATE = (
+    "- **Consumers.** Each repo that depends on this tool is listed in `TOOL.toml` with what it `uses`. A change\n"
+    "  to any of those is a change for that consumer even when every test here passes: name it under\n"
+    "  `### Outputs changed` in `CHANGELOG.md`.\n"
+)
+CONSUMERS_RULE_PUBLIC = (
+    "- **No consumers tracked.** This tool is public: it keeps no list of who uses it and nothing personal (no\n"
+    "  `[[consumers]]`, no names, private repos or paths). Users pin a `vX.Y.Z` tag, never a branch, and read\n"
+    "  `### Outputs changed` in `CHANGELOG.md`. A person who tracks which public tools their own repos pin keeps that\n"
+    "  list in their own private overlay, not here.\n"
+)
+
+
 def template_vars(profile, name, question, **extra):
     wb = profile.get("workbench", {})
+    public = extra.get("visibility") == "public"
+    consumers_manifest = CONSUMERS_MANIFEST_PUBLIC if public else \
+        CONSUMERS_MANIFEST_PRIVATE.replace("{{org}}", profile.get("org", ""))
     ds = profile.get("design", {})
     v = {
         "name": name,
@@ -392,6 +424,9 @@ def template_vars(profile, name, question, **extra):
         # TAILNET_URL first, so this is only the default it falls back to; empty means none.
         "tailnet_url": str(profile.get("serving", {}).get("tailnet_url", "")).rstrip("/"),
         "scaffold_ref": SCAFFOLD_REF,
+        "consumers_manifest": consumers_manifest,
+        "consumers_rule": CONSUMERS_RULE_PUBLIC if public else CONSUMERS_RULE_PRIVATE,
+        "consumers_readme": "" if public else ", and the consumers that depend on it",
         "agents_ref": agents_ref(),
         "design_system": f"`{ds['repo']}`" if ds.get("repo") else
                          "not named in this repo's profile: ask the user which one to use before designing",
@@ -2408,10 +2443,14 @@ def check_tool(root, m, rep):
             rep.ok(bool(heading.search(changelog.read_text(encoding="utf-8"))),
                    f"CHANGELOG.md has no heading for version {version}")
 
-    for c in m.get("consumers", []):
-        label = f"consumer {c.get('name', '?')}"
-        rep.ok(bool(c.get("name")) and bool(c.get("repo")), f"{label}: needs a name and a repo")
-        rep.ok(bool(c.get("uses")), f"{label}: list what it relies on under uses, so a change to it is caught")
+    rep.ok(not (m.get("visibility") == "public" and m.get("consumers")),
+           "a public tool tracks no consumers or anything personal: remove [[consumers]] from TOOL.toml "
+           "(keep that list in your own private records)")
+    if m.get("visibility") != "public":
+        for c in m.get("consumers", []):
+            label = f"consumer {c.get('name', '?')}"
+            rep.ok(bool(c.get("name")) and bool(c.get("repo")), f"{label}: needs a name and a repo")
+            rep.ok(bool(c.get("uses")), f"{label}: list what it relies on under uses, so a change to it is caught")
 
 
 def cmd_check(a):
