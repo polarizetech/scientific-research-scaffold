@@ -112,6 +112,14 @@ corpus, preregistration kit, design system and workbench (any can be left empty)
 `--profile <name>` (or set `SCAFFOLD_PROFILE`). There is no default profile, so nothing of ours ends up in your
 repos by accident. [`profiles/polarizetech.toml`](profiles/polarizetech.toml) is ours, as a worked example.
 
+## Extending the scaffold
+
+A private overlay checkout can add app templates without changing this repo. Set `SCAFFOLD_EXTENSIONS` to the
+overlay's path (several paths separated by `:`), and put each template at `templates/app-<name>/` in it, filled
+with the same `{{placeholders}}` as the scaffold's own templates. Then `scaffold new app <slug> --template <name>`
+starts the app from that template. Extension templates are looked up before the scaffold's own, and a missing
+or unknown template is an error. This parallels how scientific-research-agents is extended by a private overlay.
+
 ## Licence
 
 Code is MIT; the protocol and documentation are CC BY 4.0. See [`LICENSE`](LICENSE). To cite it, see

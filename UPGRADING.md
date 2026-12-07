@@ -16,6 +16,12 @@ To upgrade a repo:
 Every release adds a section here, newest first. A step a session can't do without the person's decision
 says so.
 
+## v0.19.0
+
+**`scaffold update` does:** moves the CI ref to `v0.19.0`.
+
+**A session does:** nothing. To use your own app templates, set `SCAFFOLD_EXTENSIONS` (README § Extending the scaffold).
+
 ## v0.18.0
 
 **`scaffold update` does:** moves the CI ref to `v0.18.0`, and for a public tool refreshes the managed tool rule

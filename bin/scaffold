@@ -47,6 +47,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 TEMPLATES = HERE / "templates"
+EXTENSIONS_ENV = "SCAFFOLD_EXTENSIONS"
 AGENT_RULES = HERE / "agent-rules"
 PROFILES = HERE / "profiles"
 
@@ -54,7 +55,7 @@ KINDS = ("study", "sim", "tool", "workbench")
 #: Kinds that hold units (apps, sims, tools, datasets, calculators), and so can be given to --inside.
 CONTAINERS = ("study", "workbench")
 #: The release that generated CI checks out, and that `.scaffold.lock` records.
-SCAFFOLD_REF = "v0.18.0"
+SCAFFOLD_REF = "v0.19.0"
 LOCK = ".scaffold.lock"
 #: scientific-research-agents, a submodule pinned to a tag: the agent briefs, discipline briefs and the
 #: AGENTS.md section. `git submodule update --init` fetches it.
@@ -1313,10 +1314,39 @@ def app_path(root, app):
     return earlier if (root / earlier).is_dir() and not (root / "apps" / slug / ver).is_dir() else f"apps/{slug}/{ver}"
 
 
+def extension_dirs():
+    """The private overlay checkouts named by $SCAFFOLD_EXTENSIONS (separated by os.pathsep), in order."""
+    dirs = [Path(p).expanduser() for p in os.environ.get(EXTENSIONS_ENV, "").split(os.pathsep) if p]
+    for p in dirs:
+        if not p.is_dir():
+            raise Fail(f"{EXTENSIONS_ENV}: {p} is not a directory")
+    return dirs
+
+
+def app_template(name):
+    """The template folder an app starts from: templates/app-NAME in an extension, else this scaffold's own."""
+    if not name:
+        return TEMPLATES / "app"
+    for d in extension_dirs():
+        found = d / "templates" / f"app-{name}"
+        if found.is_dir():
+            return found
+    found = TEMPLATES / f"app-{name}"
+    if found.is_dir():
+        return found
+    have = set()
+    for root in [d / "templates" for d in extension_dirs()] + [TEMPLATES]:
+        if root.is_dir():
+            have.update(p.name[len("app-"):] for p in root.glob("app-*") if p.is_dir())
+    raise Fail(f"no app template {name!r} (have: {', '.join(sorted(have)) or 'none'}; "
+               f"extensions come from ${EXTENSIONS_ENV})")
+
+
 def new_app(a):
     study = Path(a.study).resolve()
     _, manifest_path = container(study)
     check_name(a.name)
+    src = app_template(getattr(a, "template", None))
     m = load_toml(manifest_path)
     profile = load_profile(profile_name(a.profile, m))
     apps = m.get("apps", [])
@@ -1334,8 +1364,9 @@ def new_app(a):
     v = template_vars(profile, m.get("name", study.name), a.question, title=f"{a.name} ({version})",
                       design_theme_attr=f' data-theme="{theme}"' if theme else "",
                       version=version, port=port, slug=a.name)
-    render(TEMPLATES / "app", dest, v)
-    (dest / "serve.py").chmod(0o755)
+    render(src, dest, v)
+    if (dest / "serve.py").exists():
+        (dest / "serve.py").chmod(0o755)
     if hypothesis_scope and not a.exploratory:
         (dest / "SCOPE.toml").write_text(hypothesis_scope, encoding="utf-8")
     if a.exploratory:
@@ -1344,7 +1375,10 @@ def new_app(a):
                 f"[[apps]]\nversion = {toml_str(version)}\nslug = {toml_str(a.name)}\n"
                 f"question = {toml_str(a.question)}\nstatus = \"active\"")
     register_hypothesis_unit(study, hypothesis_link)
-    print(f"created app {dest}\n  run: python3 {dest.relative_to(study)}/serve.py")
+    if (dest / "package.json").exists():
+        print(f"created app {dest}\n  run: cd {dest.relative_to(study)} && npm install && npm run dev")
+    else:
+        print(f"created app {dest}\n  run: python3 {dest.relative_to(study)}/serve.py")
     if design_system(profile):
         print("  design: the designer agent designs the page before it is built, with no documentation on it "
               "(its README § Design)")
@@ -2919,6 +2953,8 @@ def main(argv=None):
                         "[,command=C] (repeat for more)")
     n.add_argument("--study", default=".", help="for an app, dataset or calculator: the study to add it to "
                                                "(a dataset may also go in a tool, as a comparison unit)")
+    n.add_argument("--template", metavar="NAME", help="for an app: start from templates/app-NAME in a $SCAFFOLD_EXTENSIONS "
+                                                     "checkout or this scaffold (default: the zero-build page)")
     n.add_argument("--kit-ap", help="path to kit_ap or a checkout of the prereg kit")
     n.add_argument("--no-git", action="store_true", help="do not git init, commit, or install the kit")
     n.set_defaults(fn=cmd_new)
