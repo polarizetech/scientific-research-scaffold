@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.19.0 (2026-12-07)
+
+- Generated CI checks out `v0.19.0`.
+
+- **App templates from a private overlay.** `scaffold new app <slug> --template NAME` starts an app from `templates/app-NAME` in a checkout named by `$SCAFFOLD_EXTENSIONS` (or in this scaffold), so a person can keep their own templates, such as a build-based React app, outside the public scaffold. Without `--template`, apps are unchanged.
+
 ## v0.18.0 (2026-12-03)
 
 - Generated CI checks out `v0.18.0`.

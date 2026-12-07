@@ -334,6 +334,39 @@ class Scaffold(unittest.TestCase):
                          [("explorer", "v1"), ("explorer", "v2"), ("other", "v1")])
         self.assertEqual(run("check", str(repo))[0], 0)
 
+    def test_an_app_starts_from_an_extension_template(self):
+        repo = self.study()
+        ext = self.tmp / "overlay"
+        (ext / "templates" / "app-demo").mkdir(parents=True)
+        (ext / "templates" / "app-demo" / "package.json").write_text('{"name": "{{slug}}"}\n')
+        os.environ["SCAFFOLD_EXTENSIONS"] = str(ext)
+        try:
+            code, out = run("new", "app", "hello", "-q", "Hi?", "--study", str(repo), "--template", "demo")
+        finally:
+            os.environ.pop("SCAFFOLD_EXTENSIONS", None)
+        self.assertEqual(code, 0, out)
+        pkg = repo / "apps" / "hello" / "v1" / "package.json"
+        self.assertIn('"name": "hello"', pkg.read_text())
+        self.assertFalse((repo / "apps" / "hello" / "v1" / "serve.py").exists())
+        self.assertIn("npm install", out)
+
+    def test_an_unknown_app_template_fails(self):
+        repo = self.study()
+        code, out = run("new", "app", "hello", "-q", "Hi?", "--study", str(repo), "--template", "nope")
+        self.assertEqual(code, 1, out)
+        self.assertIn("no app template 'nope'", out)
+        self.assertFalse((repo / "apps" / "hello").exists())
+
+    def test_a_missing_extensions_folder_fails(self):
+        repo = self.study()
+        os.environ["SCAFFOLD_EXTENSIONS"] = str(self.tmp / "missing")
+        try:
+            code, out = run("new", "app", "hello", "-q", "Hi?", "--study", str(repo), "--template", "demo")
+        finally:
+            os.environ.pop("SCAFFOLD_EXTENSIONS", None)
+        self.assertEqual(code, 1, out)
+        self.assertIn("is not a directory", out)
+
     def test_an_app_prints_its_tailnet_url_and_takes_an_override(self):
         repo = self.study()
         code, out = run("new", "app", "explorer", "-q", "Look?", "--study", str(repo))
