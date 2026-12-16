@@ -16,6 +16,12 @@ To upgrade a repo:
 Every release adds a section here, newest first. A step a session can't do without the person's decision
 says so.
 
+## v0.20.0
+
+**`scaffold update` does:** moves the CI ref to `v0.20.0`.
+
+New units get no exploratory badge on their page and no exploratory line in their README, and `scaffold check` no longer asks for one: only published work is labelled exploratory. `scaffold update` doesn't remove existing labels; remove them from an internal unit when it is next worked on.
+
 ## v0.19.0
 
 **`scaffold update` does:** moves the CI ref to `v0.19.0`.
@@ -96,8 +102,8 @@ next changed.
 `scaffold update` also brings the design rule's two new points into `AGENTS.md`: design a page with the
 `designer` agent before building it, and keep documentation off the page. For an app that is being worked
 on, a session adds the same two points to its README § Design, and moves any explanatory text on its page
-(the question, the "Nothing shown here is a finding" paragraph, instructions) into the README, leaving the
-exploratory badge. Leave other apps as they are.
+(the question, the "Nothing shown here is a finding" paragraph, instructions) into the README, and dropping
+the exploratory badge unless the page is published. Leave other apps as they are.
 
 ## v0.12.1
 
