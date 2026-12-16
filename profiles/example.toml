@@ -24,7 +24,7 @@ css = "design.css"                           # the stylesheet a zero-build page 
 js = ""                                      # its script, if it has one
 body_class = ""                              # the class a zero-build page puts on <body>, if it needs one
 artifact = ""                                # a published copy a design tool builds from (a design-system artifact), if any
-exploratory_badge = ""                       # the markup a page uses to say it is exploratory; empty gives a plain label
+exploratory_badge = ""                       # the markup a published page uses to say it is exploratory; internal pages carry none
 house_rules = []                             # short reminders for assistants, each naming the file that holds the rule
 
 [workbench]                                  # shared tools not yet released; leave repo empty for none

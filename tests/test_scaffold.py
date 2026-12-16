@@ -1331,7 +1331,7 @@ jobs:
         app = repo / "apps" / "explorer" / "v1"
         readme = (app / "README.md").read_text()
         self.assertTrue(readme.startswith("# explorer (v1)\n"), readme)
-        self.assertIn("**Scope:** exploratory", readme)
+        self.assertNotIn("**Scope:** exploratory", readme)
         self.assertIn("## Design", readme)
         self.assertIn("pinned to `v0.6.7`", readme)
         self.assertIn('`design/design.css` and `design/design.js`, with `class="ui"` on `<body>`', readme)
@@ -1348,7 +1348,7 @@ jobs:
         self.assertEqual(run("new", "app", "explorer", "-q", "Look?", "--study", str(repo), "--exploratory")[0], 0)
         app = repo / "apps" / "explorer" / "v1"
         page = (app / "index.html").read_text()
-        self.assertIn('<ui-tier tier="EXPLORATORY"></ui-tier>', page)
+        self.assertNotIn("EXPLORATORY", page)
         body = page.split("<body", 1)[1]
         self.assertNotIn("<p", body)
         self.assertNotIn("Look?", body)
@@ -1365,8 +1365,8 @@ jobs:
         self.assertNotIn("{{", agents)
         plain = self.study("plain", profile="example")
         self.assertEqual(run("new", "app", "explorer", "-q", "Look?", "--study", str(plain))[0], 0)
-        self.assertIn('<small class="tier">EXPLORATORY</small>',
-                      (plain / "apps" / "explorer" / "v1" / "index.html").read_text())
+        self.assertNotIn('<small class="tier">EXPLORATORY</small>',
+                         (plain / "apps" / "explorer" / "v1" / "index.html").read_text())
 
     def test_an_app_serves_the_design_system_at_its_pin(self):
         repo = self.study()
@@ -1566,7 +1566,7 @@ jobs:
             self.assertTrue(rec["exploration"]["building"], unit)
             self.assertRegex(rec["exploration"]["started"], r"^\d{4}-\d{2}-\d{2}$")
             self.assertEqual(rec["claim"]["text"], "", unit)  # no claim is asked for or invented
-            self.assertIn("**Scope:** exploratory", (repo / unit / doc).read_text(), unit)
+            self.assertNotIn("**Scope:** exploratory", (repo / unit / doc).read_text(), unit)
         self.assertEqual(scaffold.load_toml(repo / "apps/tone-sketch/v1/SCOPE.toml")["exploration"]["building"],
                          "A tone viewer")
         code, out = run("check", str(repo))
@@ -1590,7 +1590,7 @@ jobs:
         self.assertEqual(h["approach"], "Record at two sites monthly and compare spectra")
         self.assertEqual((h["elements"][0]["status"], h["elements"][0]["basis"]), ("exploratory", "exploratory"))
         readme = (repo / "README.md").read_text()
-        self.assertIn("**Scope:** exploratory", readme)
+        self.assertNotIn("**Scope:** exploratory", readme)
         self.assertIn("**Rough approach:** Record at two sites", readme)
         self.assertEqual(scaffold.load_toml(repo / "STUDY.toml")["question"], h["goal"])
         code, out = run("check", str(repo))
@@ -1672,7 +1672,7 @@ jobs:
                         "--exploratory", "--no-git")
         self.assertEqual(code, 0, out)
         self.assertEqual(scaffold.load_toml(self.tmp / "wave" / "SCOPE.toml")["stage"], "exploratory")
-        self.assertIn("**Scope:** exploratory", (self.tmp / "wave" / "README.md").read_text())
+        self.assertNotIn("**Scope:** exploratory", (self.tmp / "wave" / "README.md").read_text())
 
     def test_exploratory_unit_says_so_and_has_no_experiments(self):
         repo = self.study()
@@ -1687,11 +1687,6 @@ jobs:
         self.assertEqual(run("check", str(repo))[0], 0)  # with its claim stage, experiments are expected
         scope.write_text(scope.read_text().replace('stage = "testing"', 'stage = "exploratory"'))
         shutil.rmtree(unit / "preregistrations" / "E01-first")
-        readme = unit / "README.md"
-        readme.write_text(readme.read_text().replace(scaffold.EXPLORATORY_LABEL, ""))
-        code, out = run("check", str(repo))
-        self.assertEqual(code, 1)
-        self.assertIn("datasets/assr: SCOPE.toml says exploratory, but its README doesn't", out)
 
     def test_tool_holds_no_preregistrations(self):
         repo = self.tool()

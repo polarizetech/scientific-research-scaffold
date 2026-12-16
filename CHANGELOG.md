@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.20.0 (2026-12-16)
+
+- Generated CI checks out `v0.20.0`.
+
+- **Exploratory labels only on published work.** New pages carry no EXPLORATORY badge and new READMEs no exploratory line; `scaffold check` no longer requires one. A unit is still recorded exploratory in `SCOPE.toml`. The owner: "Anything internal does not need to have any tags or UI unless it's requested."
+
 ## v0.19.0 (2026-12-07)
 
 - Generated CI checks out `v0.19.0`.

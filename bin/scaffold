@@ -55,7 +55,7 @@ KINDS = ("study", "sim", "tool", "workbench")
 #: Kinds that hold units (apps, sims, tools, datasets, calculators), and so can be given to --inside.
 CONTAINERS = ("study", "workbench")
 #: The release that generated CI checks out, and that `.scaffold.lock` records.
-SCAFFOLD_REF = "v0.19.0"
+SCAFFOLD_REF = "v0.20.0"
 LOCK = ".scaffold.lock"
 #: scientific-research-agents, a submodule pinned to a tag: the agent briefs, discipline briefs and the
 #: AGENTS.md section. `git submodule update --init` fetches it.
@@ -444,8 +444,7 @@ def design_vars(profile):
     ds = design_system(profile)
     v = {"design_label": "", "design_ref": "", "design_rules": "", "design_source": "", "design_house_rules": "",
          "design_readme": "", "design_manifest": "", "design_theme_attr": "", "design_app_readme": "",
-         "design_body_attr": "", "design_first": "",
-         "design_exploratory": PLAIN_EXPLORATORY}
+         "design_body_attr": "", "design_first": ""}
     if not ds:
         return v
     ref, repo, pkg, rules = ds["ref"], ds.get("repo", ""), ds.get("package", ""), ds.get("rules", "")
@@ -474,7 +473,6 @@ def design_vars(profile):
         "design_body_attr": f' class="{ds["body_class"]}"' if ds.get("body_class") else "",
         "design_app_readme": design_app_readme(ds, label, rules),
         "design_first": design_first(ds, label),
-        "design_exploratory": ds.get("exploratory_badge") or PLAIN_EXPLORATORY,
         "design_manifest": ("\n[design]                         # the design system's settings for this repo (README § Design)\n"
                             'theme = ""                       # the data-theme pages pin; empty means its default\n'
                             "allow_hex = []                   # files allowed hand-written hex colours (glob patterns)\n"),
@@ -486,7 +484,6 @@ NO_DOCS = ("The page shows the tool, not documentation about it: its controls, i
            "design system requires (how sure a number is, units, n, scope). Instructions, explanations, version "
            "notes and \"about this app\" text go in this README, not on the page, unless the person asks for "
            "them there.")
-PLAIN_EXPLORATORY = '<small class="tier">EXPLORATORY</small>'
 
 
 def design_first(ds, label):
@@ -793,8 +790,6 @@ def install_kit(dest, profile, kit_ap, extra=None):
     return True
 
 
-EXPLORATORY_LABEL = ("**Scope:** exploratory. No claim yet, and nothing here is a finding. It gets its claim before "
-                     "its first preregistered experiment.")
 EXPLORATORY_DOCS = ("README.md", "CALCULATOR.md")
 
 
@@ -804,7 +799,7 @@ SCOPE_NOTE = ("# scope: the first conversation's decision, \"one\" (it fits one 
 
 def write_exploratory(dest, unit, building, approach=None, kind=""):
     """Mark a unit the person called exploratory: the scope record the preregistration kit reads (its
-    SCOPE_PROTOCOL.md, format 3) with the build note in place of a claim, and the label where it is read.
+    SCOPE_PROTOCOL.md, format 3) with the build note in place of a claim. Internal work carries no exploratory label.
     A tool started exploratory (the default) also records its rough approach and the scope decision."""
     sizing = "" if approach is None else (
         f"approach = {toml_str(approach)}\n" + SCOPE_NOTE.format(kind=kind or "unit")
@@ -816,23 +811,14 @@ def write_exploratory(dest, unit, building, approach=None, kind=""):
         f"[exploration]\nbuilding = {toml_str(building)}\n{sizing}known = \"\"\n"
         f"started = \"{_dt.date.today().isoformat()}\"\n\n"
         "[claim]\ntext = \"\"\ncounts_against = \"\"\ndecided = \"\"\nexperiments = []\n", encoding="utf-8")
-    doc = next((dest / n for n in EXPLORATORY_DOCS if (dest / n).exists()), None)
-    if doc is None:
-        (dest / "README.md").write_text(f"# {unit}\n\n{EXPLORATORY_LABEL}\n", encoding="utf-8")
-        return
-    lines = doc.read_text(encoding="utf-8").splitlines()
-    at = next((i + 1 for i, ln in enumerate(lines) if ln.startswith("# ")), 0)
-    lines[at:at] = ["", EXPLORATORY_LABEL]
-    doc.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-EXPLORATORY_STUDY_LABEL = ("**Scope:** exploratory. This study starts from a goal and a rough approach, not a claim, "
-                           "and nothing here is a finding yet. It gets its hypothesis before it leaves SKETCH.")
+    readme = dest / "README.md"
+    if not any((dest / n).exists() for n in EXPLORATORY_DOCS):
+        readme.write_text(f"# {unit}\n", encoding="utf-8")
 
 
 def write_exploratory_study(dest, goal, approach):
     """A study started from a goal and a rough approach (the default): HYPOTHESIS.toml in exploratory mode,
-    with one exploratory element holding the goal, and the label in the README."""
+    with one exploratory element holding the goal, and the goal and approach in the README."""
     today = _dt.date.today().isoformat()
     (dest / "HYPOTHESIS.toml").write_text(
         "# Study hypothesis map (PROTOCOL.md, \"Study hypothesis map\"). This study is exploratory: it starts from a\n"
@@ -851,7 +837,7 @@ def write_exploratory_study(dest, goal, approach):
     readme = dest / "README.md"
     lines = readme.read_text(encoding="utf-8").splitlines() if readme.exists() else [f"# {dest.name}"]
     at = next((i + 1 for i, ln in enumerate(lines) if ln.startswith("# ")), 0)
-    lines[at:at] = ["", EXPLORATORY_STUDY_LABEL, "", f"**Goal:** {goal}", "", f"**Rough approach:** {approach}"]
+    lines[at:at] = ["", f"**Goal:** {goal}", "", f"**Rough approach:** {approach}"]
     readme.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -2080,7 +2066,7 @@ def check_scope_decision(rec, rep, name):
 
 
 def check_exploratory(root, rep):
-    """A unit marked exploratory (SCOPE.toml, stage = "exploratory", format 3) says so where it is read, and has
+    """A unit marked exploratory (SCOPE.toml, stage = "exploratory", format 3) has
     no preregistered experiments: an experiment tests a claim, and it has none yet."""
     code, out, _ = git("ls-files", "--cached", "--others", "--exclude-standard", "--", "SCOPE.toml", "*/SCOPE.toml",
                        cwd=root)
@@ -2097,9 +2083,6 @@ def check_exploratory(root, rep):
             continue
         unit = (root / rel).parent
         name = "the repo" if unit == root else unit.relative_to(root).as_posix()
-        said = any("exploratory" in (unit / n).read_text(encoding="utf-8").lower()
-                   for n in EXPLORATORY_DOCS if (unit / n).is_file())
-        rep.ok(said, f"{name}: SCOPE.toml says exploratory, but its README doesn't; nothing it shows is a finding")
         if "approach" in rec.get("exploration", {}):  # started from a goal: sized with the person first
             check_scope_decision(rec["exploration"], rep, name)
         prereg = unit / "preregistrations"

@@ -330,8 +330,9 @@ When it names one:
 - a page is **designed before it is built**: the `designer` agent designs it on the design system (from the
   profile's `artifact`, a published copy a design tool builds from, when it names one) and hands it to the
   `frontend-developer`. A page carries **no documentation**: instructions, explanations and version notes
-  go in the app's README unless the person asks for them on the page, and the page says it is exploratory
-  with the profile's `exploratory_badge`, not a paragraph. Both are advice, not checks;
+  go in the app's README unless the person asks for them on the page. An internal page carries no exploratory
+  badge; the profile's `exploratory_badge` is used only on a published page, or when the person asks for it.
+  Both are advice, not checks;
 - `scaffold check` **warns** when a repo with pages (HTML, CSS, TSX, JSX, Vue, Svelte) has none that
   references the design system (by package, repo or stylesheet name), when a full HTML page doesn't load it
   or lacks the profile's `body_class` (a page whose script is a bundler entry, `.ts`/`.tsx`/`.jsx`, loads it
@@ -545,7 +546,8 @@ from the session: the claim it tests, and what would count against it (the kit's
 in the unit's `SCOPE.toml`). The rest of the claim, what its terms mean, how it is measured and the smallest
 effect that matters, is stated in its first `PREREG.md`. A unit the person calls exploratory skips the claim and
 the evidence step: `scaffold new <app|sim|tool|dataset|calculator> ... --exploratory` writes its `SCOPE.toml`
-with a build note (what is being built, and the date) and labels the unit's README. Nothing an exploratory
+with a build note (what is being built, and the date). Internal work carries no exploratory label or badge
+unless the person asks; work that is published says it is exploratory. Nothing an exploratory
 unit shows is a finding, and it has no preregistered experiments: preregistering the first one is when its
 claim is settled and its record moves to `stage = "testing"`. A study and a tool start exploratory by default,
 from a goal and a rough approach (`--goal`, `--approach`; `--claim` or a study's `--hypothesis` starts from a

@@ -58,7 +58,7 @@ the `gh repo create` line. It never publishes anything. Visibility is yours to d
 | `scaffold new tool <name> -j "..." [--inside STUDY\|WORKBENCH]` | a new tool repo, or a tool folder inside a study or workbench |
 | `scaffold new workbench <name> -q "..."` | a workbench: general tools, sims and apps, and studies as folders (`new study --inside`) |
 | `scaffold new app <slug> -q "..." --hypothesis-element H1` | the app's next version, `apps/<slug>/vN/`, registered in `STUDY.toml` and linked in `HYPOTHESIS.toml` |
-| `scaffold new <app\|sim\|tool\|dataset\|calculator> ... --exploratory` | the same unit with no claim asked for: a build note in `SCOPE.toml`, and an exploratory label |
+| `scaffold new <app\|sim\|tool\|dataset\|calculator> ... --exploratory` | the same unit with no claim asked for: a build note in `SCOPE.toml`, and no label (only published work is labelled exploratory) |
 | `scaffold link-hypothesis <unit-path> --element H1 --role "..."` | associate an existing unit with accepted elements and write the same provenance into its local scope |
 | `scaffold sync-hypothesis [PATH ...]` | detect changed element/evidence snapshots across affected studies and queue units for agent review without changing claims |
 | `scaffold promote-sim sims/<slug>` | split a sim out of a study into its own repo, keeping its history |
