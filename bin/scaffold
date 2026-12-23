@@ -55,7 +55,7 @@ KINDS = ("study", "sim", "tool", "workbench")
 #: Kinds that hold units (apps, sims, tools, datasets, calculators), and so can be given to --inside.
 CONTAINERS = ("study", "workbench")
 #: The release that generated CI checks out, and that `.scaffold.lock` records.
-SCAFFOLD_REF = "v0.20.0"
+SCAFFOLD_REF = "v0.21.0"
 LOCK = ".scaffold.lock"
 #: scientific-research-agents, a submodule pinned to a tag: the agent briefs, discipline briefs and the
 #: AGENTS.md section. `git submodule update --init` fetches it.
@@ -372,7 +372,7 @@ def repo_basename(repo):
 CONSUMERS_MANIFEST_PRIVATE = (
     "\n# One entry per repo that depends on this tool, with what it relies on. A change to anything in\n"
     "# `uses` breaks a consumer this repo cannot test: name it under `### Outputs changed` in\n"
-    "# CHANGELOG.md. Consumers pin a vX.Y.Z tag, never a branch.\n"
+    "# the release notes (the vX.Y.Z tag message). Consumers pin a vX.Y.Z tag, never a branch.\n"
     "#\n"
     "# [[consumers]]\n"
     "# name = \"reef-acoustics\"\n"
@@ -381,17 +381,17 @@ CONSUMERS_MANIFEST_PRIVATE = (
 )
 CONSUMERS_MANIFEST_PUBLIC = (
     "\n# A public tool keeps no list of who uses it and nothing personal (no [[consumers]], no names, private\n"
-    "# repos or paths). Users pin a vX.Y.Z tag, never a branch, and read `### Outputs changed` in CHANGELOG.md.\n"
+    "# repos or paths). Users pin a vX.Y.Z tag, never a branch, and read `### Outputs changed` in its release notes.\n"
 )
 CONSUMERS_RULE_PRIVATE = (
     "- **Consumers.** Each repo that depends on this tool is listed in `TOOL.toml` with what it `uses`. A change\n"
     "  to any of those is a change for that consumer even when every test here passes: name it under\n"
-    "  `### Outputs changed` in `CHANGELOG.md`.\n"
+    "  `### Outputs changed` in the release notes.\n"
 )
 CONSUMERS_RULE_PUBLIC = (
     "- **No consumers tracked.** This tool is public: it keeps no list of who uses it and nothing personal (no\n"
     "  `[[consumers]]`, no names, private repos or paths). Users pin a `vX.Y.Z` tag, never a branch, and read\n"
-    "  `### Outputs changed` in `CHANGELOG.md`. A person who tracks which public tools their own repos pin keeps that\n"
+    "  `### Outputs changed` in its release notes. A person who tracks which public tools their own repos pin keeps that\n"
     "  list in their own private overlay, not here.\n"
 )
 
@@ -1528,7 +1528,7 @@ def check_repo(root, rep, nested=False, profile_override=None):
         rep.ok(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(m.get("visibility_decided", "")))),
                "visibility_decided must be the date (YYYY-MM-DD) visibility was decided")
         required = ("CLAUDE.md", "AGENTS.md") if kind == "workbench" else ("CLAUDE.md", "AGENTS.md", "LICENSE") + (
-            ("CHANGELOG.md", "CITATION.cff") if kind == "tool" else ("EXPERIMENTS.md", "RESEARCH.md"))
+            ("CITATION.cff",) if kind == "tool" else ("EXPERIMENTS.md", "RESEARCH.md"))
         exploring = repo_is_exploratory(root, kind)
         for f in required:
             if f == "LICENSE" and exploring:
@@ -2454,11 +2454,6 @@ def check_tool(root, m, rep):
                 said["CITATION.cff"] = cv.group(1)
         for where, v in said.items():
             rep.ok(v == version, f"{where} says version {v}, TOOL.toml says {version}")
-        changelog = root / "CHANGELOG.md"
-        if version != "0.0.0" and changelog.exists():
-            heading = re.compile(rf"^#+ .*\bv?{re.escape(version)}\b", re.M)
-            rep.ok(bool(heading.search(changelog.read_text(encoding="utf-8"))),
-                   f"CHANGELOG.md has no heading for version {version}")
 
     rep.ok(not (m.get("visibility") == "public" and m.get("consumers")),
            "a public tool tracks no consumers or anything personal: remove [[consumers]] from TOOL.toml "

@@ -39,6 +39,9 @@
   claim (`stage = "exploratory"` in `SCOPE.toml`); nothing it shows is a finding.
 - **Releases** follow `.agents/protocols/TOOL_VERSIONING.md`; run `python3 .agents/tools/release-check` before
   tagging.
-- **One version.** `version` in `TOOL.toml`, `pyproject.toml` and `CITATION.cff`, and a `CHANGELOG.md`
-  heading, all agree; `scaffold check` fails when they drift. Releases are tagged `vX.Y.Z`.
+- **One version.** `version` in `TOOL.toml`, `pyproject.toml` and `CITATION.cff` agree; `scaffold check` fails
+  when they drift. Releases are annotated `vX.Y.Z` tags.
+- **No changelog file.** A release's notes are its tag message (`### Outputs changed` when an output changed),
+  published as the repo host's release: Forgejo for a private repo, GitHub for a public one. Commit messages and
+  pull requests say what changed and why.
 {{consumers_rule}}- **No absolute home-directory paths.**

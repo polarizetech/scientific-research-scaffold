@@ -746,13 +746,16 @@ class Scaffold(unittest.TestCase):
         code, out = run("check", str(repo))
         self.assertEqual(code, 1)
         for needle in ("pyproject.toml says version 0.1.0, TOOL.toml says 0.2.0",
-                       "CITATION.cff says version 0.1.0, TOOL.toml says 0.2.0",
-                       "CHANGELOG.md has no heading for version 0.2.0"):
+                       "CITATION.cff says version 0.1.0, TOOL.toml says 0.2.0"):
             self.assertIn(needle, out)
         for f in ("pyproject.toml", "CITATION.cff"):
             (repo / f).write_text((repo / f).read_text().replace("0.1.0", "0.2.0"))
-        with (repo / "CHANGELOG.md").open("a") as f:
-            f.write("\n## [0.2.0] (2026-09-29)\n")
+        code, out = run("check", str(repo))
+        self.assertEqual(code, 0, out)
+
+    def test_a_tool_needs_no_changelog(self):
+        repo = self.tool()
+        self.assertFalse((repo / "CHANGELOG.md").exists())
         code, out = run("check", str(repo))
         self.assertEqual(code, 0, out)
 
@@ -1698,11 +1701,9 @@ jobs:
     # -------------------------------------------------------------------------------- versions
 
     def test_every_release_has_upgrade_notes(self):
-        changelog = (ROOT / "CHANGELOG.md").read_text()
-        upgrading = (ROOT / "UPGRADING.md").read_text()
-        for v in re.findall(r"^## (v\d+\.\d+\.\d+)", changelog, re.M):
-            if scaffold.parse_version(v) >= (0, 2, 0):
-                self.assertIn(f"\n## {v}\n", upgrading, f"UPGRADING.md has no section for {v}")
+        version = re.search(r"^version: (\S+)$", (ROOT / "CITATION.cff").read_text(), re.M).group(1)
+        self.assertIn(f"\n## v{version}\n", (ROOT / "UPGRADING.md").read_text(),
+                      f"UPGRADING.md has no section for v{version}")
 
     def test_version_says_when_a_repo_is_behind_and_how_to_upgrade(self):
         repo = self.study()
@@ -1858,9 +1859,7 @@ jobs:
     def test_release_version_agrees(self):
         ref = scaffold.template_vars({}, "x", "?")["scaffold_ref"]
         citation = re.search(r"^version: (\S+)$", (ROOT / "CITATION.cff").read_text(), re.M).group(1)
-        changelog = re.search(r"^## (v\S+)", (ROOT / "CHANGELOG.md").read_text(), re.M).group(1)
-        self.assertEqual((ref, changelog), (f"v{citation}", f"v{citation}"),
-                         "scaffold_ref, CITATION.cff and the newest CHANGELOG heading must name the same release")
+        self.assertEqual(ref, f"v{citation}", "scaffold_ref and CITATION.cff must name the same release")
 
     def test_mini_toml_reads_multiline_arrays(self):
         """Runs on every Python: the built-in parser is the only one 3.9 and 3.10 have."""

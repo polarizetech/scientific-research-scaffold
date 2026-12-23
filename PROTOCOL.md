@@ -392,7 +392,7 @@ service, an importable library. A study asks a question; a tool is something stu
 ```
 <tool>/
   README.md  CLAUDE.md  AGENTS.md  TOOL.toml  LICENSE  CITATION.cff
-  CHANGELOG.md         every release, and what changed for the repos that depend on it
+  (no CHANGELOG.md)    release notes are the vX.Y.Z tag message, published as the host's release
   pyproject.toml       when it is a Python package or has Python parts
   ...                  the tool's own layout: firmware, apps, a package, whatever the job needs
 ```
@@ -441,12 +441,12 @@ uses = ["the WAV + sidecar layout", "GAIN_DB_DEFAULT"]
   <tool> --reference "NAME=OWNER/REPO@TAG[#SUBDIR],licence=L[,runs=process]"` creates one, resolving the tag's
   commit. A tool has no `sims/` folder until its first sim.
 - **One version, said the same everywhere.** `version` in `TOOL.toml`, `[project] version` in
-  `pyproject.toml`, `version` in `CITATION.cff`, and a heading in `CHANGELOG.md`. Releases are tagged
-  `vX.Y.Z`.
+  `pyproject.toml` and `version` in `CITATION.cff`. Releases are annotated `vX.Y.Z` tags; the tag message is the release
+  notes, published as the host's release (Forgejo for a private repo, GitHub for a public one).
 - **Consumers say what they use.** Each `[[consumers]]` entry lists the routes, constants, files and
   formats that repo relies on. A change to any of them is a change for that consumer even when every
-  test in the tool passes, so the release names it under `### Outputs changed` in `CHANGELOG.md`. (That
-  heading is advice; `scaffold check` does not read changelog sections.)
+  test in the tool passes, so the release notes name it under `### Outputs changed`. (`release-check`
+  reads that section; `scaffold check` does not.)
 - **A public tool tracks no consumers.** Its `TOOL.toml` has no `[[consumers]]` and nothing personal about who
   uses it (no names, private repos or paths); users pin a tag and read `### Outputs changed`. `scaffold check`
   fails a public tool that lists consumers. A person who tracks which public tools their repos pin keeps that
@@ -638,7 +638,7 @@ and saying plainly what was not done.
 | holds no research: no `question`, `[corpus]`, `RESEARCH.md`, root `experiments/` or `preregistrations/`, and a root `EXPERIMENTS.md` only with comparison units | | | | ✓ |
 | each comparison unit (`sims/<slug>/`, `datasets/<slug>/`) has a `SCOPE.toml` whose `compares` names the tool and another tool, is listed under `[[comparisons]]`, and holds the only `preregistrations/` | | | | ✓ |
 | each bench sim (`sims/<slug>/` with `kind = "bench"`) declares `[[references]]` with a tag (not a branch) and full commit, pins each `runs = "python"` one at that tag, repo and subdirectory in its `pyproject.toml`, has `tolerances.toml`, decided before any result, and its latest result was scored against the current tolerances; it holds no `preregistrations/` | | | | ✓ |
-| `CHANGELOG.md` and `CITATION.cff` exist; one `X.Y.Z` version across `TOOL.toml`, `pyproject.toml`, `CITATION.cff` and a `CHANGELOG.md` heading | | | | ✓ |
+| `CITATION.cff` exists; one `X.Y.Z` version across `TOOL.toml`, `pyproject.toml` and `CITATION.cff` | | | | ✓ |
 | every consumer has a `name`, a `repo` and a non-empty `uses` | | | | ✓ |
 | a unit whose `SCOPE.toml` says `stage = "exploratory"` says so in its README (or `CALCULATOR.md`), and has no preregistered experiments | ✓ | ✓ | ✓ | ✓ |
 | the corpus is not a submodule | ✓ | ✓ | | ✓ |

@@ -5,8 +5,8 @@ stage = "SKETCH"
 visibility = "{{visibility}}"           # public | private, decided by a person
 visibility_decided = "{{visibility_decided}}"
 profile = "{{profile}}"
-# The one version. pyproject.toml, CITATION.cff and CHANGELOG.md say the same, and `scaffold check`
-# fails when they differ. An undated CHANGELOG heading means that version is in preparation.
+# The one version. pyproject.toml and CITATION.cff say the same, and `scaffold check` fails when they
+# differ. A version with no vX.Y.Z tag yet is in preparation; the tag message is its release notes.
 version = "0.1.0"
 {{design_manifest}}# A tool holds no research: no question, no [corpus], no root preregistrations. Its comparison units
 # (sims/ and datasets/ comparing it with other tools, bench sims among them: tests against reference
