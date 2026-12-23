@@ -16,6 +16,14 @@ To upgrade a repo:
 Every release adds a section here, newest first. A step a session can't do without the person's decision
 says so.
 
+## v0.21.0
+
+**`scaffold update` does:** moves the CI ref to `v0.21.0`, and refreshes the managed tool rule (the One version bullet, and a new No changelog file bullet).
+
+Tools keep no `CHANGELOG.md`: a release's notes are its annotated `vX.Y.Z` tag message, published as the host's release (Forgejo for a private repo, GitHub for a public one), and `scaffold check` no longer asks for the file. `kit_ap update` brings the matching `release-check`, which reads the tag message, or `--notes FILE` before tagging.
+
+**A session does:** in a tool, move anything under the changelog's unreleased heading into a draft of the next release's notes (not committed), then delete `CHANGELOG.md`, its row in the README and its mentions in `TOOL.toml` comments. Run `kit_ap update`. Nothing needs the person's decision.
+
 ## v0.20.0
 
 **`scaffold update` does:** moves the CI ref to `v0.20.0`.

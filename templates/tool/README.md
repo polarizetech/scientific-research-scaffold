@@ -14,5 +14,5 @@ implementations pinned by tag.
 | | |
 |---|---|
 | `TOOL.toml` | the manifest: job, stage, version{{consumers_readme}} |
-| `CHANGELOG.md` | every release, and under `### Outputs changed`, anything a consumer relies on |
+| releases | annotated `vX.Y.Z` tags: the tag message is the release notes (`### Outputs changed`: anything a consumer relies on), published as the host's release |
 {{design_readme}}
